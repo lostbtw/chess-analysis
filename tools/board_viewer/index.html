@@ -265,7 +265,7 @@ document.getElementById("load-button").addEventListener("click", () => loadPosit
 fenInput.addEventListener("keydown", event => { if (event.key === "Enter") loadPosition(fenInput.value.trim()); });
 window.addEventListener("resize", () => board.redrawAll());
 
-loadPosition(START_FEN);
+loadPosition(new URLSearchParams(window.location.search).get("fen") || START_FEN);
 </script>
 </body>
 </html>
