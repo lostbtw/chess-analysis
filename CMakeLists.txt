@@ -25,6 +25,7 @@ add_library(engine
   src/movegen/perft.cpp
   src/eval/evaluation.cpp
   src/search/search.cpp
+  src/uci/uci.cpp
 )
 target_include_directories(engine PUBLIC src)
 
