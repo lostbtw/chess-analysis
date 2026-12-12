@@ -2,6 +2,7 @@ build/
 out/
 .vs/
 .vscode/
+.temp/
 *.o
 *.obj
 *.exe
