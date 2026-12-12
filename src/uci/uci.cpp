@@ -1,6 +1,7 @@
 #include "uci/uci.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -8,6 +9,7 @@
 
 #include "core/board.h"
 #include "movegen/movegen.h"
+#include "search/search.h"
 
 namespace {
 
@@ -58,6 +60,22 @@ void handle_position(Board& board, std::istringstream& arguments) {
     board = new_board;
 }
 
+// Only "go depth N" is understood so far. Without it, or with a time control, the default depth is used.
+void handle_go(Board& board, std::istringstream& arguments, std::ostream& output) {
+    SearchOptions options;
+    for (std::string token; arguments >> token;) {
+        int requested_depth = 0;
+        if (token == "depth" && arguments >> requested_depth && requested_depth > 0) options.depth = requested_depth;
+    }
+
+    const SearchResult result = search(board, options);
+    output << "info depth " << result.depth << " score " << format_score(result.score) << " nodes " << result.nodes
+           << " time " << static_cast<std::uint64_t>(result.seconds * 1000);
+    if (result.seconds > 0) output << " nps " << static_cast<std::uint64_t>(result.nodes / result.seconds);
+    output << "\nbestmove " << (result.best_move == Move() ? "0000" : result.best_move.to_uci_string()) << '\n'
+           << std::flush;
+}
+
 }
 
 void run_uci_loop(std::istream& input, std::ostream& output) {
@@ -78,6 +96,8 @@ void run_uci_loop(std::istream& input, std::ostream& output) {
             board.set_fen(START_FEN);
         } else if (command == "position") {
             handle_position(board, arguments);
+        } else if (command == "go") {
+            handle_go(board, arguments, output);
         } else if (command == "quit") {
             return;
         }
