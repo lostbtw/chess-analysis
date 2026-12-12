@@ -24,6 +24,7 @@ add_library(engine
   src/movegen/movegen.cpp
   src/movegen/perft.cpp
   src/eval/evaluation.cpp
+  src/search/bench.cpp
   src/search/search.cpp
   src/uci/uci.cpp
 )

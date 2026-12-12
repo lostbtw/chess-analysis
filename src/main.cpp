@@ -6,6 +6,7 @@
 #include "eval/evaluation.h"
 #include "movegen/movegen.h"
 #include "movegen/perft.h"
+#include "search/bench.h"
 #include "search/search.h"
 #include "uci/uci.h"
 
@@ -95,8 +96,17 @@ int run_search(int depth, const std::string& fen) {
 //        chess perft DEPTH [FEN]   count nodes, split by first move
 //        chess eval [FEN]          evaluation split into terms, as JSON (White's point of view)
 //        chess search DEPTH [FEN]  best move found by alpha-beta search
-//        chess uci                 talk to a chess GUI or cutechess-cli over standard input and output
+//        chess bench [DEPTH]       search a fixed set of positions, print node counts (default depth 4)
+//        chess uci              talk to a chess GUI or cutechess-cli over standard input and output
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "bench") {
+        SearchOptions options;
+        if (argc > 2) options.depth = std::stoi(argv[2]);
+        const BenchResult result = run_bench(options, std::cout);
+        std::cout << "total nodes " << result.nodes << " seconds " << result.seconds << '\n';
+        return 0;
+    }
+
     if (argc > 1 && std::string(argv[1]) == "uci") {
         run_uci_loop(std::cin, std::cout);
         return 0;
