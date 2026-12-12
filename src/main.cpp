@@ -6,6 +6,7 @@
 #include "eval/evaluation.h"
 #include "movegen/movegen.h"
 #include "movegen/perft.h"
+#include "search/search.h"
 
 namespace {
 
@@ -72,11 +73,33 @@ int run_eval(const std::string& fen) {
     return 0;
 }
 
+std::string format_score(int score) {
+    if (score >= MATE_SCORE - 1000) return "mate " + std::to_string((MATE_SCORE - score + 1) / 2);
+    if (score <= -MATE_SCORE + 1000) return "mate -" + std::to_string((MATE_SCORE + score + 1) / 2);
+    return "cp " + std::to_string(score);
+}
+
+int run_search(int depth, const std::string& fen) {
+    Board board;
+    if (!board.set_fen(fen)) {
+        std::cerr << "Invalid FEN: " << fen << '\n';
+        return 1;
+    }
+
+    const SearchResult result = search(board, {depth});
+    std::cout << "depth " << result.depth << " score " << format_score(result.score) << " nodes " << result.nodes
+              << " time " << result.seconds << " s";
+    if (result.seconds > 0) std::cout << " nps " << static_cast<std::uint64_t>(result.nodes / result.seconds);
+    std::cout << "\nbestmove " << (result.best_move == Move() ? "none" : result.best_move.to_uci_string()) << '\n';
+    return 0;
+}
+
 }
 
 // Usage: chess [FEN]               print the position
 //        chess perft DEPTH [FEN]   count nodes, split by first move
 //        chess eval [FEN]          evaluation split into terms, as JSON (White's point of view)
+//        chess search DEPTH [FEN]  best move found by alpha-beta search
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "eval")
         return run_eval(argc > 2 ? join_arguments(argc, argv, 2) : START_FEN);
@@ -84,6 +107,11 @@ int main(int argc, char** argv) {
     if (argc > 2 && std::string(argv[1]) == "perft") {
         const std::string fen = (argc > 3) ? join_arguments(argc, argv, 3) : START_FEN;
         return run_perft(std::stoi(argv[2]), fen);
+    }
+
+    if (argc > 2 && std::string(argv[1]) == "search") {
+        const std::string fen = (argc > 3) ? join_arguments(argc, argv, 3) : START_FEN;
+        return run_search(std::stoi(argv[2]), fen);
     }
 
     const std::string fen = (argc > 1) ? join_arguments(argc, argv, 1) : START_FEN;
