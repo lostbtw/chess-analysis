@@ -74,12 +74,6 @@ int run_eval(const std::string& fen) {
     return 0;
 }
 
-std::string format_score(int score) {
-    if (score >= MATE_SCORE - 1000) return "mate " + std::to_string((MATE_SCORE - score + 1) / 2);
-    if (score <= -MATE_SCORE + 1000) return "mate -" + std::to_string((MATE_SCORE + score + 1) / 2);
-    return "cp " + std::to_string(score);
-}
-
 int run_search(int depth, const std::string& fen) {
     Board board;
     if (!board.set_fen(fen)) {

@@ -1,6 +1,7 @@
 #include "search/search.h"
 
 #include <chrono>
+#include <string>
 
 #include "eval/evaluation.h"
 #include "movegen/movegen.h"
@@ -67,4 +68,10 @@ SearchResult search(Board& board, const SearchOptions& options) {
     result.nodes = context.nodes;
     result.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
     return result;
+}
+
+std::string format_score(int score) {
+    if (score >= MATE_SCORE - 1000) return "mate " + std::to_string((MATE_SCORE - score + 1) / 2);
+    if (score <= -MATE_SCORE + 1000) return "mate -" + std::to_string((MATE_SCORE + score + 1) / 2);
+    return "cp " + std::to_string(score);
 }

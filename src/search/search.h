@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 #include "core/board.h"
 
@@ -23,3 +24,6 @@ struct SearchResult {
 };
 
 SearchResult search(Board& board, const SearchOptions& options);
+
+// "cp 35" for a normal score, "mate 2" or "mate -2" (moves, not plies) when a forced mate is found.
+std::string format_score(int score);
