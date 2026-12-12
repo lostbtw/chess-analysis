@@ -57,6 +57,10 @@ add_executable(test_search tests/test_search.cpp)
 target_link_libraries(test_search PRIVATE engine)
 add_test(NAME search COMMAND test_search)
 
+add_executable(test_uci tests/test_uci.cpp)
+target_link_libraries(test_uci PRIVATE engine)
+add_test(NAME uci COMMAND test_uci)
+
 add_executable(test_attacks tests/test_attacks.cpp)
 target_link_libraries(test_attacks PRIVATE engine)
 add_test(NAME attacks COMMAND test_attacks)
